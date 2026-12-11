@@ -1,5 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import { UsuarioService } from "./usuario.service.js";
+import { CreateUsuarioDto } from "./dto/create-usuario.dto.js";
+import { UpdateUsuarioDto } from "./dto/update-usuario.dto.js";
 
 @Controller()
 export class UsuarioController{
@@ -14,7 +16,8 @@ export class UsuarioController{
     }
 
     @Post("/usuario")
-    funGuardar(@Body() datos: any){
+    funGuardar(@Body() datos: CreateUsuarioDto){
+
         return this.userService.guardar(datos)
     }
 
@@ -24,7 +27,7 @@ export class UsuarioController{
     }
 
     @Put("/usuario/:id")
-    funModificar(@Param("id") id: number, @Body() datos: any){
+    funModificar(@Param("id") id: number, @Body() datos: UpdateUsuarioDto){
         return this.userService.modificar(id, datos);
     }
 

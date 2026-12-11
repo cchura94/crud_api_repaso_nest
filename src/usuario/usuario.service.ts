@@ -1,7 +1,9 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Usuario } from "./entities/usuario.entity.js";
 import { Repository } from "typeorm";
+import { CreateUsuarioDto } from "./dto/create-usuario.dto.js";
+import { UpdateUsuarioDto } from "./dto/update-usuario.dto.js";
 
 @Injectable()
 export class UsuarioService{
@@ -17,7 +19,7 @@ export class UsuarioService{
         return this.userRepo.find()
     }
 
-    async guardar(datos: any){
+    async guardar(datos: CreateUsuarioDto){
         const user = this.userRepo.create(datos);
 
         return await this.userRepo.save(user)
@@ -27,12 +29,37 @@ export class UsuarioService{
         return this.userRepo.findOne({where: {id: id}})
     }
 
-    modificar(id: number, datos: any){
+    async modificar(id: number, datos: UpdateUsuarioDto){
+        const user = await this.userRepo.findOne({
+            where: {id: id}
+        });
+
+        if(!user){
+            throw new NotFoundException("Usuario con ID no encontrado");
+        }
         
+        await this.userRepo.update(id, datos);
+
+        return this.mostrar(id)
+
     }
 
-    eliminar(id: number){
-        
+    async eliminar(id: number){
+         const user = await this.userRepo.findOne({
+            where: {id: id}
+        });
+
+        if(!user){
+            throw new NotFoundException("Usuario con ID no encontrado");
+        }
+
+        await this.userRepo.delete(id);
+
+        return {
+            mensaje: "Usuario eliminado correctamente",
+            usuario: user
+        }
+
     }
 
 }
